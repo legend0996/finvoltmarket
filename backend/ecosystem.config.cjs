@@ -1,0 +1,12 @@
+module.exports = {
+  apps: [{
+    name: 'finvolt-marketplace',
+    script: 'src/server.js',
+    instances: 1,
+    exec_mode: 'fork',
+    autorestart: true,
+    max_memory_restart: '1G',
+    env_file: '.env',
+    env: { NODE_ENV: 'production' }
+  }]
+};

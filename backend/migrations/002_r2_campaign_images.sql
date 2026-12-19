@@ -1,0 +1,4 @@
+ALTER TABLE campaigns
+  DROP COLUMN IF EXISTS image_path,
+  ADD COLUMN IF NOT EXISTS image_key TEXT,
+  ADD COLUMN IF NOT EXISTS image_url TEXT;
