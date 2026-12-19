@@ -37,13 +37,14 @@ export function AdminOverview() {
         <RefreshCw size={16} />Refresh
       </button>
     </div>
-    {error && <div className="card page-error">
+    {error && stats && <div className="card page-error">
       <span>{error}</span>
       <button className="btn btn-secondary btn-small" onClick={refresh}>Try again</button>
     </div>}
     {loading && !stats
       ? <Spinner label="Loading platform metrics..." />
-      : <div className="metric-grid">
+      : stats
+        ? <div className="metric-grid">
         <Metric title="Registered users" value={stats?.total_users || 0} icon={<Users />} />
         <Metric title="Linked sessions" value={stats?.active_sessions || 0} icon={<Link2 />} tone="green" />
         <Metric title="Campaigns" value={stats?.total_campaigns || 0} icon={<Megaphone />} />
@@ -52,8 +53,12 @@ export function AdminOverview() {
         <Metric title="Daily redeems" value={stats?.daily_redeems || 0} icon={<Users />} />
         <Metric title="Weekly redeems" value={stats?.weekly_redeems || 0} icon={<Users />} />
         <Metric title="Monthly redeems" value={stats?.monthly_redeems || 0} icon={<Users />} />
-      </div>}
-    <Toast message={error} onClose={() => setError('')} />
+        </div>
+        : <div className="card error-card">
+          <h2>Platform metrics unavailable</h2>
+          <p>{error || 'No metrics were returned by the admin service.'}</p>
+          <button className="btn btn-secondary" onClick={refresh}>Try again</button>
+        </div>}
   </>
 }
 
@@ -189,7 +194,7 @@ export function AdminUsers() {
             </tr>)}
           </tbody>
         </table>
-        {!filtered.length && <EmptyState
+        {!filtered.length && !error && <EmptyState
           title={query ? 'No users found' : 'No users yet'}
           text={query ? 'Try a different search.' : 'Registered users will appear here.'}
           action={query ? <button className="btn btn-secondary" onClick={() => setQuery('')}>Clear search</button> : null}

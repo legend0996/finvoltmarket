@@ -40,14 +40,14 @@ export default function CampaignsPage() {
       setCampaigns(await api('/api/client/campaigns'))
       setError('')
     } catch (requestError) {
-      if (!quiet) setError(requestError.message)
+      setError(requestError.message)
     } finally {
       setLoading(false)
     }
   }, [])
 
   useEffect(() => {
-    load(true)
+    load()
     const timer = setInterval(() => load(true), 5000)
     return () => clearInterval(timer)
   }, [load])
@@ -140,7 +140,7 @@ export default function CampaignsPage() {
             <StatusBadge value={campaign.status} />
           </button>
         ))}
-        {!filtered.length && <EmptyState
+        {!filtered.length && !error && <EmptyState
           title={query ? 'No matching campaigns' : 'No campaigns yet'}
           text={query ? 'Try a different search term.' : 'Create a post to schedule or start sending immediately.'}
           action={query

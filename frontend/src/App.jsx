@@ -13,7 +13,6 @@ import { PhotoLibraryPage, CaptionsLibraryPage } from './pages/LibraryPages'
 import WhatsAppLinkPage from './pages/WhatsAppLinkPage'
 import WalletPage from './pages/WalletPage.jsx'
 import AdminBillingPage from './pages/AdminBillingPage.jsx'
-import './App.css'
 
 export default function App() {
   return (

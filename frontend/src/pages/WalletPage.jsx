@@ -31,6 +31,8 @@ export default function WalletPage() {
   const purchaseStatus=purchase?.payment_status
 
   const load=useCallback(async()=>{
+    setLoading(true)
+    setError('')
     try {
       const summary=await api('/api/billing/summary')
       setData(summary)
@@ -94,6 +96,10 @@ export default function WalletPage() {
   }
   const history=data?.purchase_history||[]
   if(loading&&!data)return <Spinner label="Loading wallet..." />
+  if(!data)return <>
+    <div className="page-heading"><div><span className="eyebrow">Tokens & access</span><h1>Wallet</h1></div></div>
+    <div className="card page-error"><span>{error||'Wallet information is unavailable.'}</span><button className="btn btn-secondary btn-small" onClick={load}>Try again</button></div>
+  </>
   return <>
     <div className="page-heading"><div><span className="eyebrow">Tokens & access</span><h1>Wallet</h1><p>Buy messaging tokens, extend unlimited access, or redeem a code.</p></div><button className="btn btn-secondary" onClick={load}><RefreshCw size={16}/>Refresh</button></div>
     <div className="wallet-summary-grid"><button type="button" className="card wallet-balance-card wallet-balance-button" onClick={()=>openPurchaseView('tokens')} aria-expanded={purchaseView==='tokens'}><div className="wallet-icon"><Coins size={22}/></div><span>Messaging tokens · click to top up</span><strong>{data?.token_balance??0}</strong><small>Used only for Status, Groups and Contacts campaigns.</small></button><button type="button" className={`card wallet-balance-card wallet-balance-button ${remainingSeconds>0?'unlimited-active':''}`} onClick={()=>openPurchaseView('unlimited')} aria-expanded={purchaseView==='unlimited'}><div className="wallet-icon"><Clock3 size={22}/></div><span>Unlimited messaging · click to extend</span><strong className="wallet-countdown">{remainingSeconds>0?formatRemaining(remainingSeconds):'Not active'}</strong><small>{data?.unlimited_expires_at&&remainingSeconds>0?`Expires ${new Date(data.unlimited_expires_at).toLocaleString()}`:'Messaging-only pass. Additional time stacks.'}</small></button><button type="button" className="card wallet-balance-card wallet-balance-button" onClick={()=>openPurchaseView('group_tokens')} aria-expanded={purchaseView==='group_tokens'}><div className="wallet-icon"><Users size={22}/></div><span>Group-extraction tokens · click to top up</span><strong>{data?.group_extract_token_balance??0}</strong><small>Used only to extract contacts from WhatsApp groups.</small></button><button type="button" className={`card wallet-balance-card wallet-balance-button ${data?.group_extract_unlimited_remaining?.active?'unlimited-active':''}`} onClick={()=>openPurchaseView('group_unlimited')} aria-expanded={purchaseView==='group_unlimited'}><div className="wallet-icon"><Clock3 size={22}/></div><span>Unlimited group extraction · click to extend</span><strong className="wallet-countdown">{data?.group_extract_unlimited_remaining?.active&&groupRemainingSeconds>0?formatRemaining(groupRemainingSeconds):'Not active'}</strong><small>Extraction-only pass; never covers messaging campaigns.</small></button></div>

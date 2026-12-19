@@ -23,6 +23,7 @@ export default function AdminBillingPage(){
   const [notice,setNotice]=useState('')
   const load=useCallback(async()=>{
     setLoading(true)
+    setError('')
     try{const [billing,allPurchases,redeemCodes,finance,userRows]=await Promise.all([api('/api/admin/billing/settings'),api('/api/admin/billing/purchases'),api('/api/admin/billing/redeem-codes'),api('/api/admin/billing/metrics'),api('/api/admin/users')]);setSettings({...billing.pricing,packages:billing.packages,group_extraction_packages:billing.group_extraction_packages||[]});setPurchases(allPurchases);setCodes(redeemCodes);setMetrics(finance);setUsers(userRows)}
     catch(e){setError(e.message)}finally{setLoading(false)}
   },[])
@@ -61,6 +62,10 @@ export default function AdminBillingPage(){
     catch(e){setError(e.message)}finally{setBusy(false)}
   }
   if(loading&&!settings)return <Spinner label="Loading billing settings..."/>
+  if(!settings)return <>
+    <div className="page-heading"><div><span className="eyebrow">Monetization</span><h1>Billing & rewards</h1></div></div>
+    <div className="card page-error"><span>{error||'Billing information is unavailable.'}</span><button className="btn btn-secondary btn-small" onClick={load}>Try again</button></div>
+  </>
   return <>
     <div className="page-heading"><div><span className="eyebrow">Monetization</span><h1>Billing & rewards</h1><p>Configure token costs, unlimited plans, M-Pesa purchase records, and redeem rewards.</p></div><button className="btn btn-secondary" onClick={load}><RefreshCw size={16}/>Refresh</button></div>
     <div className="metric-grid billing-finance-metrics"><div className="metric-card"><div className="metric-icon green"><Wallet size={19}/></div><div><span>Daily paid M-Pesa revenue</span><strong>KES {Number(metrics?.daily_revenue||0).toLocaleString()}</strong><small>Purchases only; redeemed rewards excluded</small></div></div><div className="metric-card"><div className="metric-icon"><Ticket size={19}/></div><div><span>Daily redeems</span><strong>{metrics?.daily_redeems||0}</strong></div></div><div className="metric-card"><div className="metric-icon"><Ticket size={19}/></div><div><span>Weekly redeems</span><strong>{metrics?.weekly_redeems||0}</strong></div></div><div className="metric-card"><div className="metric-icon"><Ticket size={19}/></div><div><span>Monthly redeems</span><strong>{metrics?.monthly_redeems||0}</strong></div></div></div>

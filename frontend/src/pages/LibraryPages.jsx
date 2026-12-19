@@ -5,7 +5,7 @@ import { ImagePlus, Pencil, Trash2 } from 'lucide-react'
 
 export function PhotoLibraryPage() {
   const fileRef = useRef(null)
-  const [data, setData] = useState({ photos: [], used_bytes: 0, limit_bytes: 10 * 1024 * 1024 })
+  const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState('')
@@ -14,9 +14,10 @@ export function PhotoLibraryPage() {
   const [deleting, setDeleting] = useState(false)
 
   const load = useCallback(async () => {
+    setLoading(true)
+    setError('')
     try {
       setData(await api('/api/client/photos'))
-      setError('')
     } catch (requestError) {
       setError(requestError.message)
     } finally {
@@ -68,9 +69,23 @@ export function PhotoLibraryPage() {
     }
   }
 
-  const used = Number(data.used_bytes || 0)
-  const limit = Number(data.limit_bytes || 10 * 1024 * 1024)
+  const used = Number(data?.used_bytes || 0)
+  const limit = Number(data?.limit_bytes || 10 * 1024 * 1024)
   const percent = Math.min(100, used / limit * 100)
+
+  if (loading && !data) return <Spinner label="Loading photos..." />
+  if (!data) return <>
+    <div className="page-heading">
+      <div>
+        <span className="eyebrow">Reusable media</span>
+        <h1>Photo library</h1>
+      </div>
+    </div>
+    <div className="card page-error">
+      <span>{error || 'The photo library is unavailable.'}</span>
+      <button className="btn btn-secondary btn-small" onClick={load}>Try again</button>
+    </div>
+  </>
 
   return <>
     <div className="page-heading">
@@ -143,7 +158,7 @@ export function PhotoLibraryPage() {
 
 export function CaptionsLibraryPage() {
   const textRef = useRef(null)
-  const [captions, setCaptions] = useState([])
+  const [captions, setCaptions] = useState(null)
   const [loading, setLoading] = useState(true)
   const [text, setText] = useState('')
   const [editing, setEditing] = useState(null)
@@ -153,9 +168,10 @@ export function CaptionsLibraryPage() {
   const [deleting, setDeleting] = useState(false)
 
   const load = useCallback(async () => {
+    setLoading(true)
+    setError('')
     try {
       setCaptions(await api('/api/client/captions'))
-      setError('')
     } catch (requestError) {
       setError(requestError.message)
     } finally {
@@ -164,6 +180,20 @@ export function CaptionsLibraryPage() {
   }, [])
 
   useEffect(() => { load() }, [load])
+
+  if (loading && !captions) return <Spinner label="Loading captions..." />
+  if (!captions) return <>
+    <div className="page-heading">
+      <div>
+        <span className="eyebrow">Reusable copy</span>
+        <h1>Captions library</h1>
+      </div>
+    </div>
+    <div className="card page-error">
+      <span>{error || 'The captions library is unavailable.'}</span>
+      <button className="btn btn-secondary btn-small" onClick={load}>Try again</button>
+    </div>
+  </>
 
   const save = async (event) => {
     event.preventDefault()

@@ -162,18 +162,20 @@ export function ProfilePage() {
   const [error, setError] = useState('')
   const [saved, setSaved] = useState('')
 
-  useEffect(() => {
-    api('/api/client/profile')
-      .then((result) => {
-        setProfile(result)
-        setForm({
-          username: result.username,
-          email: result.email,
-          whatsapp_phone: result.whatsapp_phone,
-        })
+  const loadProfile = useCallback(() => api('/api/client/profile')
+    .then((result) => {
+      setProfile(result)
+      setForm({
+        username: result.username,
+        email: result.email,
+        whatsapp_phone: result.whatsapp_phone,
       })
-      .catch((requestError) => setError(requestError.message))
-  }, [])
+    })
+    .catch((requestError) => {
+      setError(requestError.message)
+    }), [])
+
+  useEffect(() => { loadProfile() }, [loadProfile])
 
   const save = async (event) => {
     event.preventDefault()
@@ -213,6 +215,10 @@ export function ProfilePage() {
   }
 
   if (!profile && !error) return <Spinner />
+  if (!profile) return <>
+    <div className="page-heading"><div><span className="eyebrow">Account</span><h1>Profile & settings</h1></div></div>
+    <div className="card page-error"><span>{error}</span><button className="btn btn-secondary btn-small" onClick={() => { setError(''); loadProfile() }}>Try again</button></div>
+  </>
 
   return (
     <>
@@ -313,16 +319,26 @@ export function SettingsPage() {
   const [error, setError] = useState('')
   const [saved, setSaved] = useState('')
   const [loading, setLoading] = useState(true)
+  const [loaded, setLoaded] = useState(false)
 
-  useEffect(() => {
-    Promise.all([api('/api/client/settings'), api('/api/client/contact-lists')])
-      .then(([savedSettings, contactLists]) => {
-        setSettings(savedSettings)
-        setLists(contactLists)
-      })
-      .catch((requestError) => setError(requestError.message))
-      .finally(() => setLoading(false))
-  }, [])
+  const load = useCallback(() => Promise.all([
+        api('/api/client/settings'),
+        api('/api/client/contact-lists'),
+      ])
+    .then(([savedSettings, contactLists]) => {
+      setSettings(savedSettings)
+      setLists(contactLists)
+      setLoaded(true)
+    })
+    .catch((requestError) => {
+      setLoaded(false)
+      setError(requestError.message)
+    })
+    .finally(() => {
+      setLoading(false)
+    }), [])
+
+  useEffect(() => { load() }, [load])
 
   const save = async (event) => {
     if (event) event.preventDefault()
@@ -350,7 +366,11 @@ export function SettingsPage() {
     if (ok) navigate('/app/composer', { state: { sendNow: true, sendSettings: { ...settings } } })
   }
 
-  if (loading) return <Spinner />
+  if (loading && !loaded) return <Spinner />
+  if (!loaded) return <>
+    <div className="page-heading"><div><span className="eyebrow">Preferences</span><h1>Campaign settings</h1></div></div>
+    <div className="card page-error"><span>{error||'Campaign settings are unavailable.'}</span><button className="btn btn-secondary btn-small" onClick={() => { setLoading(true); setError(''); load() }}>Try again</button></div>
+  </>
 
   return (
     <>

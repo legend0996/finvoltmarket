@@ -428,9 +428,9 @@ function AuthIllustration() {
           </div>
           <div className="illus-canvas">
             <div className="illus-stat">
-              <span>Scheduled posts</span>
-              <strong>12</strong>
-              <small>Next delivery 09:30</small>
+              <span>Campaign planning</span>
+              <strong>Ready to review</strong>
+              <small>Content · audience · timing</small>
             </div>
             <div className="illus-bars">
               <i style={{ height: '38%' }} />
@@ -443,8 +443,8 @@ function AuthIllustration() {
             <div className="illus-activity">
               <span className="illus-activity-icon"><CheckCircle2 size={15} /></span>
               <span>
-                <strong>Campaign delivered</strong>
-                <small>248 recipients · just now</small>
+                <strong>Delivery tracking</strong>
+                <small>Follow campaign progress</small>
               </span>
             </div>
           </div>
@@ -453,10 +453,10 @@ function AuthIllustration() {
       <div className="illus-phone">
         <div className="illus-phone-notch" />
         <div className="illus-phone-bubble">
-          <strong>Weekly update</strong>
-          <span>Your campaign is on its way.</span>
+          <strong>Message preview</strong>
+          <span>Your post appears here.</span>
         </div>
-        <div className="illus-phone-time">09:30 · Delivered</div>
+        <div className="illus-phone-time">WhatsApp preview</div>
       </div>
     </div>
   )

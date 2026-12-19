@@ -164,11 +164,13 @@ export default function CampaignComposer() {
     audience.contacts && 'Contacts',
   ].filter(Boolean).join(' + ') || 'No audience selected'
 
-  const captionPreview = format === 'image_caption' && captionMode === 'random_library'
-    ? (selectedCaptionIds.length
-      ? captions.find((item) => item.id === selectedCaptionIds[0])?.caption || 'A saved caption will be chosen for each target.'
-      : 'Select captions from your library to preview them.')
-    : caption.trim()
+  const captionPreview = format === 'image'
+    ? ''
+    : format === 'image_caption' && captionMode === 'random_library'
+      ? (selectedCaptionIds.length
+        ? captions.find((item) => item.id === selectedCaptionIds[0])?.caption || 'A saved caption will be chosen for each target.'
+        : 'Select captions from your library to preview them.')
+      : caption.trim()
 
   const updateAudience = (key) => setAudience((current) => ({ ...current, [key]: !current[key] }))
   const toggleGroup = (jid) => setSelectedGroupIds((current) => current.includes(jid) ? current.filter((id) => id !== jid) : [...current, jid])
@@ -197,6 +199,7 @@ export default function CampaignComposer() {
     if (pacingMode === 'staggered' && intervalSeconds <= 30) errors.interval = 'The sending interval must be greater than 30 seconds.'
     if (pacingMode === 'batches' && (!Number.isInteger(batchSize) || batchSize < 1)) errors.batchSize = 'Enter a positive batch size.'
     if (!Number.isInteger(batchDelay) || batchDelay < 0) errors.batchDelay = 'Batch delay must be zero or a positive whole number of seconds.'
+    if (repeatDaily && (!Number.isInteger(repeatCount) || repeatCount < 1 || repeatCount > 365)) errors.repeatCount = 'Choose between 1 and 365 repeat days.'
     if (mode === 'schedule' && (!scheduledAt || scheduledAt <= minScheduleValue)) errors.scheduledAt = 'Schedule date and time must be strictly in the future. Choose Send now for immediate delivery.'
     return errors
   }
@@ -233,7 +236,7 @@ export default function CampaignComposer() {
   const stepErrorKeys = {
     1: ['caption', 'photo', 'captions'],
     2: ['audience', 'groups', 'contacts'],
-    3: ['scheduledAt', 'interval', 'batchSize', 'batchDelay'],
+    3: ['scheduledAt', 'repeatCount', 'interval', 'batchSize', 'batchDelay'],
     4: [],
   }
 
@@ -505,7 +508,10 @@ export default function CampaignComposer() {
                   )}
                 </div>
               )}
-              <div className="audience-count-note">Estimated audience: <strong>{typeof estimatedCount === 'number' ? estimatedCount : estimatedCount === 'all' ? 'all synced' : estimatedCount}</strong></div>
+              <div className="audience-count-note">
+                <div>Estimated delivery targets: <strong>{typeof estimatedCount === 'number' ? estimatedCount : estimatedCount === 'all' ? 'all synced contacts' : estimatedCount}</strong></div>
+                <span>Each selected WhatsApp group receives one post; its members are not counted as separate targets.</span>
+              </div>
             </section>
           )}
 
@@ -526,6 +532,7 @@ export default function CampaignComposer() {
                 <label className="composer-field">
                   Number of days
                   <input type="number" min="1" max="365" value={repeatCount} onChange={(event) => setRepeatCount(Number(event.target.value))} />
+                  {fieldError('repeatCount')}
                 </label>
               )}
               <label className="composer-field">
@@ -585,8 +592,8 @@ export default function CampaignComposer() {
               <div className="composer-section-title"><span>04</span><div><h2>Review</h2><p>Confirm the details below before you send or schedule.</p></div></div>
               <div className="review-grid">
                 <div className="review-card"><span>Content</span><strong>{format === 'text' ? 'Text post' : format === 'image' ? 'Image post' : 'Image + caption'}</strong><p>{captionPreview || 'No text added'}</p><button type="button" className="text-button" onClick={() => setStep(1)}>Edit content</button></div>
-                <div className="review-card"><span>Audience</span><strong>{audienceLabel}</strong><p>Estimated audience: {typeof estimatedCount === 'number' ? estimatedCount : estimatedCount === 'all' ? 'all synced contacts' : estimatedCount}</p><button type="button" className="text-button" onClick={() => setStep(2)}>Edit audience</button></div>
-                <div className="review-card"><span>Schedule</span><strong>{new Date(scheduledAt).toLocaleString()}</strong><p>{repeatDaily ? `Repeats daily for ${repeatCount} day${repeatCount === 1 ? '' : 's'}.` : 'One-time delivery.'}</p><button type="button" className="text-button" onClick={() => setStep(3)}>Edit schedule</button></div>
+                <div className="review-card"><span>Audience</span><strong>{audienceLabel}</strong><p>Estimated delivery targets: {typeof estimatedCount === 'number' ? estimatedCount : estimatedCount === 'all' ? 'all synced contacts' : estimatedCount}</p><button type="button" className="text-button" onClick={() => setStep(2)}>Edit audience</button></div>
+                <div className="review-card"><span>Schedule</span><strong>{new Date(scheduledAt).toLocaleString()}</strong><p>{repeatDaily ? `Repeats daily for ${repeatCount} day${repeatCount === 1 ? '' : 's'} when scheduled; Send now is one-time.` : 'One-time delivery.'}</p><button type="button" className="text-button" onClick={() => setStep(3)}>Edit schedule</button></div>
                 <div className="review-card"><span>Pacing</span><strong>{pacingMode === 'staggered' ? 'Staggered' : pacingMode === 'batches' ? 'Batches' : 'All at once'}</strong><p>{scheduleText}</p><button type="button" className="text-button" onClick={() => setStep(3)}>Edit pacing</button></div>
               </div>
               {(Object.keys(currentErrors).length > 0 || Object.keys(nowErrors).length > 0) && (

@@ -12,6 +12,7 @@ export default function TargetingPage() {
   const [listName, setListName] = useState('')
   const [selectedMembers, setSelectedMembers] = useState([])
   const [loading, setLoading] = useState(true)
+  const [loaded, setLoaded] = useState(false)
   const [busy, setBusy] = useState(false)
   const [savingList, setSavingList] = useState('')
   const [error, setError] = useState('')
@@ -37,6 +38,7 @@ export default function TargetingPage() {
       setGroups(groupRows)
       setContacts(contactRows)
       setLists(listRows)
+      setLoaded(true)
       setError('')
     } catch (requestError) {
       setError(requestError.message)
@@ -151,6 +153,18 @@ export default function TargetingPage() {
   }
 
   if (loading) return <Spinner label="Loading groups and contacts..." />
+  if (!loaded) return <>
+    <div className="page-heading">
+      <div>
+        <span className="eyebrow">Audience</span>
+        <h1>Groups & contacts</h1>
+      </div>
+    </div>
+    <div className="card page-error">
+      <span>{error || 'Audience data is unavailable.'}</span>
+      <button className="btn btn-secondary btn-small" onClick={load}>Try again</button>
+    </div>
+  </>
 
   return <>
     <div className="page-heading">
