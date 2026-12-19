@@ -59,6 +59,14 @@ export default function WalletPage() {
     return()=>{active=false;clearInterval(timer)}
   },[purchaseId,purchaseStatus,load])
 
+  const openPurchaseView = type => {
+    setError('')
+    setNotice('')
+    setPurchaseView(type)
+    if(type==='unlimited') setSelectedPackage(data?.packages?.[0]?.id || '')
+    if(type==='group_unlimited') setSelectedPackage(data?.group_extraction_packages?.[0]?.id || '')
+  }
+
   const rateTokens=Number(data?.pricing?.rate_tokens||20)
   const rateAmount=Number(data?.pricing?.rate_amount||5)
   const tokenPreview=Math.floor((Number(amount)||0)*rateTokens/rateAmount)
