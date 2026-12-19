@@ -26,10 +26,16 @@ Groups are staggered by two minutes. Restricted/announce-only groups are marked 
 
 1. Copy `.env.example` to `.env`.
 2. Create PostgreSQL database and set `DATABASE_URL`.
-3. Run `npm run db:migrate` and `npm run db:seed-admin`.
-4. Run `npm start` or use `pm2 start ecosystem.config.cjs`.
+3. Set `CORS_ORIGINS` to the frontend origin(s). For local development include both hostnames:
+   ```env
+   CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+   ```
+4. Run `npm run db:migrate` and `npm run db:seed-admin`.
+5. Run `npm start` or use `pm2 start ecosystem.config.cjs`.
 
-Ubuntu deployment and Nginx guidance are in `docs/UBUNTU_SETUP.md`. The database schema is in `migrations/001_initial.sql`.
+The local API listens on `http://localhost:3000` by default. The frontend dev server proxies `/api` to it; see `../frontend/README.md` for the matching frontend commands.
+
+Ubuntu deployment and Nginx guidance are in `docs/UBUNTU_SETUP.md`. The ordered schema migrations are in `migrations/`.
 
 ## Campaign Images
 

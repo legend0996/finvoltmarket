@@ -1,4 +1,4 @@
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000').replace(/\/$/, '')
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
 
 export function getToken() { return localStorage.getItem('finvolt_token') }
 
@@ -8,7 +8,20 @@ export async function api(path, options = {}) {
   if (token) headers.set('Authorization', `Bearer ${token}`)
   if (!(options.body instanceof FormData) && options.body) headers.set('Content-Type', 'application/json')
 
-  const response = await fetch(`${API_BASE}${path}`, { ...options, headers })
+  let response
+  try {
+    response = await fetch(`${API_BASE}${path}`, { ...options, headers })
+  } catch (error) {
+    if (error?.name === 'AbortError') throw error
+    const offline = typeof navigator !== 'undefined' && navigator.onLine === false
+    const networkError = new Error(
+      offline
+        ? 'You appear to be offline. Reconnect and try again.'
+        : 'The Finvolt server is unavailable. Check that the backend is running, then try again.',
+    )
+    networkError.code = 'NETWORK_ERROR'
+    throw networkError
+  }
   const text = await response.text()
   let data = {}
   try { data = text ? JSON.parse(text) : {} } catch { data = { error: text || 'Unexpected server response' } }
